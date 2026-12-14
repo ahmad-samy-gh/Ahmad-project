@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الهيكلية ثلاثية الطبقات وحماية البيانات في تطبيقات الويب</title>
+<style>
+:root{--bg:#f3f7fa;--card:#fff;--ink:#12283d;--muted:#5a6f82;--line:#d8e3ea;--pri:#0b7a86;--pri2:#0a5c66;--acc:#f0a30a;--bad:#d6453d;--ok:#1b8a5a;--shadow:0 6px 24px rgba(18,40,61,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1520;--card:#10222f;--ink:#e6eff5;--muted:#93a9b8;--line:#223a4a;--pri:#3cc0cd;--pri2:#0f4f59;--acc:#ffc247;--bad:#ff6f66;--ok:#4cd694;--shadow:0 6px 24px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#0a1520;--card:#10222f;--ink:#e6eff5;--muted:#93a9b8;--line:#223a4a;--pri:#3cc0cd;--pri2:#0f4f59;--acc:#ffc247;--bad:#ff6f66;--ok:#4cd694;--shadow:0 6px 24px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.9 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif}
+a{color:var(--pri)}
+.bar{position:fixed;top:0;inset-inline-start:0;height:4px;width:0;background:var(--acc);z-index:30}
+.site{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 20px}
+.brand{font-weight:800;color:var(--pri);text-decoration:none;white-space:nowrap}
+.site nav{display:flex;gap:6px;overflow-x:auto;flex:1}
+.site nav a{padding:4px 12px;border-radius:99px;text-decoration:none;color:var(--ink);font-size:.9rem;white-space:nowrap}
+.site nav a:hover,.site nav a[aria-current]{background:var(--pri);color:#fff}
+#theme{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
+.hero{background:var(--pri2);color:#fff;padding:56px 20px 64px}
+.hero>div,.wrap{max-width:820px;margin:0 auto}
+.hero h1{margin:0 0 14px;font-size:clamp(1.8rem,5.5vw,2.8rem);line-height:1.3;font-weight:800}
+.hero p{margin:0;color:#d8f1f4;max-width:40em}
+.hero .q{border-inline-start:4px solid var(--acc);padding-inline-start:14px;margin-top:20px;color:#fff}
+.wrap{padding:0 20px}
+main.wrap{padding-top:36px;padding-bottom:20px}
+main h2{font-size:1.35rem;margin:34px 0 8px;padding-inline-start:12px;border-inline-start:5px solid var(--acc);line-height:1.5}
+main p,main li{max-width:44em}
+main ol,main ul{padding-inline-start:1.4em}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);margin:18px 0;font-size:.95rem}
+caption{caption-side:top;text-align:start;font-weight:700;padding-bottom:8px}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:start}
+thead th{background:var(--pri);color:#fff}
+tbody th{background:transparent;font-weight:700}
+td:nth-child(2){color:var(--bad);font-weight:600}td:nth-child(3){color:var(--ok);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:16px 0 8px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--pri)}
+.card b{display:block;color:var(--pri);margin-bottom:4px}
+.card span{color:var(--muted);font-size:.92rem;line-height:1.6;display:block}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:40px 0 10px;flex-wrap:wrap}
+.pager a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;text-decoration:none;font-weight:700}
+.pager a:hover{border-color:var(--pri)}
+footer{color:var(--muted);text-align:center;padding:30px 20px 50px;font-size:.9rem}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-top:-36px;position:relative}
+.demo h2{margin-top:0}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.ctrl button{font:inherit;font-size:.95rem;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:6px 16px;cursor:pointer}
+.ctrl .mode[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:#fff}
+#send{background:var(--acc);border-color:var(--acc);color:#2a1d00;font-weight:800;margin-inline-start:auto}
+#send:disabled{opacity:.5;cursor:wait}
+.stage{position:relative;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.layer{border-radius:12px;padding:12px 16px;background:var(--bg);border-inline-start:6px solid var(--pri);transition:box-shadow .3s,background .3s}
+.layer:nth-child(1){border-color:var(--acc)}.layer:nth-child(3){border-color:var(--pri2)}
+.layer.on{box-shadow:0 0 0 2px var(--pri);background:var(--card)}
+.layer b{display:block;line-height:1.5}.layer span{color:var(--muted);font-size:.9rem;line-height:1.5;display:block}
+.wire{text-align:center;font-size:.9rem;padding:6px;border:2px dashed var(--line);border-radius:10px;color:var(--muted)}
+#spy{font-weight:800}#spy.bad{color:var(--bad)}#spy.good{color:var(--ok)}
+#packet{position:absolute;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc);color:#2a1d00;font-weight:800;font-size:.9rem;padding:2px 14px;border-radius:99px;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:top .7s ease;top:12px;direction:ltr}
+#info{min-height:3.4em;margin:16px 0 0;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+.site{top:env(safe-area-inset-top,0px)}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<header class="site">
+<a class="brand" href="#home">🔐 أمان تطبيقات الويب</a>
+<nav aria-label="صفحات الموقع"><a href="#home" data-v="home">الرئيسية</a><a href="#layers" data-v="layers">الطبقات</a><a href="#getpost" data-v="getpost">GET و POST</a><a href="#https" data-v="https">HTTPS</a><a href="#limits" data-v="limits">الحدود</a></nav>
+<button id="theme" type="button" aria-label="تبديل الوضع الفاتح والداكن">🌓</button>
+</header>
+
+<div class="view" id="v-home" hidden><section class="hero"><div>
+<h1>كيف تُحمى بياناتك في تطبيق الويب؟</h1>
+<p>رحلة طلب واحد عبر الطبقات الثلاث، ومعرفة ما الذي يحميه التشفير وما الذي يحميه فصل قاعدة البيانات.</p>
+<p class="q"><b>سؤال البحث:</b> إلى أي مدى يحمي تشفير الاتصال (HTTPS) وفصل قاعدة البيانات في طبقة مستقلة البيانات الحساسة في تطبيق ويب ثلاثي الطبقات، وما الذي يحمي كل منهما منه؟</p>
+</div></section><main class="wrap">
+<section class="demo" id="demo" aria-labelledby="dh">
+<h2 id="dh">جرّب بنفسك: رحلة تسجيل دخول</h2>
+<div class="ctrl">
+<button class="mode" type="button" data-mode="http" aria-pressed="false">HTTP</button>
+<button class="mode" type="button" data-mode="https" aria-pressed="true">HTTPS</button>
+<button id="send" type="button">أرسل الطلب</button>
+</div>
+<div class="stage">
+<span id="packet" aria-hidden="true">🔒 8f3a9c…</span>
+<div class="layer"><b>1. الواجهة الأمامية</b><span>المتصفح: ما يراه المستخدم</span></div>
+<div class="wire">👁 المتجسس على الشبكة يرى: <span id="spy">—</span></div>
+<div class="layer"><b>2. الواجهة الخلفية</b><span>الخادم: المنطق والتحقق والصلاحيات</span></div>
+<div class="layer"><b>3. قاعدة البيانات</b><span>التخزين الدائم للبيانات الحساسة</span></div>
+</div>
+<p id="info" aria-live="polite">اختر HTTP أو HTTPS ثم اضغط «أرسل الطلب».</p>
+</section>
+<h2>صفحات الموقع</h2>
+<div class="cards">
+<a class="card" href="#layers"><b>الطبقات الثلاث</b><span>الواجهة الأمامية والخلفية وقاعدة البيانات</span></a>
+<a class="card" href="#getpost"><b>الطلب والاستجابة</b><span>نموذج العميل والخادم وطريقتا GET وPOST</span></a>
+<a class="card" href="#https"><b>HTTPS وفصل قاعدة البيانات</b><span>ما الذي يحمي كل منهما</span></a>
+<a class="card" href="#limits"><b>الحدود والخلاصة</b><span>لماذا لا يكفي التشفير وحده</span></a>
+</div>
+</main></div>
+
+<div class="view" id="v-layers" hidden><section class="hero"><div><h1>الطبقات الثلاث لتطبيق الويب</h1><p>يُبنى تطبيق الويب الحديث من ثلاث طبقات منفصلة، لكل منها مهمة واضحة. هذا الفصل يجعل التطبيق أسهل في التطوير وأكثر أماناً.</p></div></section><main class="wrap">
+<h2>1. الواجهة الأمامية (Front End)</h2>
+<p>هي ما يراه المستخدم ويتعامل معه في المتصفح: الصفحات والأزرار ونماذج إدخال البيانات. تُكتب بلغات HTML وCSS وJavaScript. لا يجب أن تحتوي على أسرار، لأن أي شخص يستطيع الاطلاع على شيفرتها.</p>
+<h2>2. الواجهة الخلفية (Back End)</h2>
+<p>هي البرنامج الذي يعمل على الخادم. يستقبل الطلبات من الواجهة الأمامية، ويتحقق من هوية المستخدم وصلاحياته، وينفذ منطق التطبيق، ثم يتواصل مع قاعدة البيانات ويعيد النتيجة.</p>
+<h2>3. قاعدة البيانات (Database)</h2>
+<p>هي المكان الذي تُخزَّن فيه البيانات بشكل دائم، مثل بيانات الحسابات والدرجات والرسائل. وهنا توجد البيانات الحساسة. ولا ينبغي تخزين كلمات المرور كما هي، بل بعد تحويلها إلى بصمة مشفرة (Hash).</p>
+<h2>مسار البيانات</h2>
+<p>المستخدم ← الواجهة الأمامية ← الواجهة الخلفية ← قاعدة البيانات، ثم تعود النتيجة في الاتجاه المعاكس. لاحظ أن المتصفح لا يتصل بقاعدة البيانات مباشرة أبداً، بل يمر عبر الواجهة الخلفية التي تفحص كل طلب.</p>
+<div class="pager"><a href="#home">← الرئيسية</a><a href="#getpost">التالي →</a></div>
+</main></div>
+
+<div class="view" id="v-getpost" hidden><section class="hero"><div><h1>دورة الطلب والاستجابة: GET و POST</h1><p>تعمل الويب بنموذج العميل والخادم (Client/Server). العميل هو المتصفح، والخادم هو الحاسوب الذي يحتفظ بالموقع.</p></div></section><main class="wrap">
+<h2>خطوات الدورة</h2>
+<ol>
+<li>يرسل المتصفح طلباً (Request) يتضمن العنوان ونوع الطريقة، مثل GET أو POST.</li>
+<li>يستقبل الخادم الطلب ويعالجه، وقد يسأل قاعدة البيانات.</li>
+<li>يرسل الخادم استجابة (Response) تحمل رمز حالة والمحتوى المطلوب.</li>
+<li>يعرض المتصفح النتيجة للمستخدم.</li>
+</ol>
+<h2>رموز الحالة</h2>
+<p>الرمز 200 يعني نجاح الطلب، والرمز 404 يعني أن الصفحة غير موجودة، والرمز 500 يعني حدوث خطأ في الخادم.</p>
+<h2>طريقة GET</h2>
+<p>تُستخدم لطلب صفحة أو بيانات. تظهر البيانات المرسلة داخل عنوان الصفحة (URL)، فتبقى ظاهرة في شريط العنوان وسجل التصفح وسجلات الخادم. لذلك لا تُستخدم لإرسال كلمات المرور.</p>
+<h2>طريقة POST</h2>
+<p>تُستخدم لإرسال بيانات إلى الخادم، مثل نموذج تسجيل الدخول. تُرسل البيانات داخل جسم الطلب، فلا تظهر في عنوان الصفحة.</p>
+<h2>تنبيه مهم</h2>
+<p>إخفاء البيانات من العنوان لا يعني أنها مشفرة. فبيانات POST المرسلة عبر HTTP العادي يمكن التقاطها وقراءتها أثناء انتقالها. والحماية الحقيقية تأتي من HTTPS.</p>
+<div class="pager"><a href="#layers">← السابق</a><a href="#https">التالي →</a></div>
+</main></div>
+
+<div class="view" id="v-https" hidden><section class="hero"><div><h1>كيف يحمي HTTPS البيانات وكيف يحميها فصل قاعدة البيانات</h1><p>تحمي كل وسيلة من الوسيلتين البيانات من خطر مختلف. من المهم أن نفرق بين حماية البيانات أثناء انتقالها وحمايتها أثناء تخزينها.</p></div></section><main class="wrap">
+<h2>أولاً: HTTPS يحمي البيانات أثناء الانتقال</h2>
+<p>بروتوكول HTTP العادي يرسل البيانات نصاً مكشوفاً. فمن يراقب الشبكة، كما في شبكة واي فاي عامة، يستطيع قراءة ما يُرسل، بما في ذلك كلمات المرور. أما HTTPS فهو HTTP مع طبقة تشفير اسمها TLS، فتتحول البيانات إلى رموز لا يفهمها المراقب، ولا يستطيع تعديلها دون أن يُكتشف ذلك. كما تثبت الشهادة الرقمية أن الموقع هو فعلاً الموقع المقصود.</p>
+<table>
+<caption>مقارنة بين HTTP وHTTPS</caption>
+<thead>
+<tr><th>وجه المقارنة</th><th>HTTP</th><th>HTTPS</th></tr>
+</thead>
+<tbody>
+<tr><th>هل البيانات مشفرة؟</th><td>لا</td><td>نعم</td></tr>
+<tr><th>ماذا يرى من يراقب الشبكة؟</th><td>كل المحتوى، بما فيه كلمات المرور</td><td>اسم الموقع فقط، دون المحتوى</td></tr>
+<tr><th>هل يمكن تعديل البيانات أثناء الطريق؟</th><td>نعم</td><td>لا يمكن دون اكتشاف ذلك</td></tr>
+</tbody>
+</table>
+<h2>ثانياً: فصل قاعدة البيانات يحمي البيانات أثناء التخزين</h2>
+<p>توضع قاعدة البيانات في طبقة مستقلة داخل شبكة خاصة لا يصل إليها الإنترنت مباشرة. ولا يتواصل معها إلا الخادم الخلفي، عبر واجهة برمجية (API) تتحقق من كل طلب وتسمح بعمليات محددة فقط. لذلك لا يستطيع المهاجم أن يطلب البيانات من قاعدة البيانات مباشرة.</p>
+<h2>ما الذي يحمي كل منهما منه؟</h2>
+<p>HTTPS يحمي من التجسس والتعديل على الاتصال. وفصل قاعدة البيانات يحمي من الوصول المباشر إلى مكان التخزين.</p>
+<div class="pager"><a href="#getpost">← السابق</a><a href="#limits">التالي →</a></div>
+</main></div>
+
+<div class="view" id="v-limits" hidden><section class="hero"><div><h1>حدود الحماية والخلاصة</h1><p>HTTPS وفصل قاعدة البيانات إجراءان مهمان، لكنهما وحدهما لا يكفيان.</p></div></section><main class="wrap">
+<h2>ما لا يحميه HTTPS</h2>
+<p>HTTPS يحمي الاتصال فقط. فلا يمنع مستخدماً من اختيار كلمة مرور ضعيفة يسهل تخمينها، ولا يحمي من موقع احتيالي حصل على شهادة وصار عنوانه يبدأ بـ HTTPS، ولا يحمي من ثغرة في شيفرة التطبيق نفسه.</p>
+<h2>ما لا يحميه فصل قاعدة البيانات</h2>
+<p>الفصل يمنع الوصول المباشر، لكن الخادم الخلفي يملك صلاحية الوصول إلى قاعدة البيانات. فإذا استطاع المهاجم خداع الخادم، فقد يصل إلى البيانات من خلاله.</p>
+<h2>مثال: حقن SQL</h2>
+<p>يحدث حقن SQL عندما يكتب المهاجم أوامر داخل خانة إدخال عادية، فيعامل التطبيق النص المُدخل كأنه جزء من أمر قاعدة البيانات. وتمر هذه الحيلة عبر اتصال HTTPS سليم، فلا يوقفها التشفير.</p>
+<h2>إجراءات تكمل الحماية</h2>
+<ul>
+<li>استخدام استعلامات معدّة مسبقاً (Prepared Statements) والتحقق من المدخلات.</li>
+<li>تخزين كلمات المرور في صورة بصمة مشفرة، واشتراط كلمات مرور قوية.</li>
+<li>المصادقة الثنائية، ومنح أقل صلاحيات ممكنة.</li>
+<li>تحديث البرمجيات باستمرار.</li>
+</ul>
+<h2>الخلاصة</h2>
+<p>يحمي HTTPS البيانات أثناء انتقالها بدرجة عالية، ويحمي فصل قاعدة البيانات مكان التخزين من الوصول المباشر. لكن الأمان الكامل يحتاج أيضاً إلى كود آمن وكلمات مرور قوية وطبقات حماية إضافية، لأن كل إجراء يغطي خطراً واحداً فقط.</p>
+<div class="pager"><a href="#https">← السابق</a><a href="#home">الرئيسية →</a></div>
+</main></div>
+
+<footer>موقع تعليمي بلغات HTML وCSS وJavaScript</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+  var tb = document.getElementById('theme');
+  if (tb) tb.addEventListener('click', function () {
+    var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  });
+
+  var bar = document.querySelector('.bar');
+  if (bar) addEventListener('scroll', function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+  }, { passive: true });
+
+  var demo = document.getElementById('demo');
+  if (!demo) return;
+  var layers = [].slice.call(demo.querySelectorAll('.layer'));
+  var packet = document.getElementById('packet'), spy = document.getElementById('spy');
+  var info = document.getElementById('info'), send = document.getElementById('send');
+  var modes = [].slice.call(demo.querySelectorAll('.mode'));
+  var mode = 'https';
+  var secret = { http: '🔓 1234', https: '🔒 8f3a9c…' };
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function place(i) {
+    var l = layers[i];
+    packet.style.top = (l.offsetTop + l.offsetHeight / 2 - packet.offsetHeight / 2) + 'px';
+    layers.forEach(function (x, j) { x.classList.toggle('on', j === i); });
+  }
+  function setMode(m) {
+    mode = m;
+    modes.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === m); });
+    packet.textContent = secret[m];
+    spy.textContent = '—'; spy.className = '';
+  }
+  modes.forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+  send.addEventListener('click', async function () {
+    send.disabled = true;
+    place(0); info.textContent = 'المتصفح يجهّز الطلب: اسم المستخدم وكلمة المرور (1234).'; await sleep(1100);
+    place(1);
+    spy.textContent = mode === 'http' ? 'كلمة المرور 1234 مكشوفة!' : '8f3a9c… (مشفّر، لا معنى له)';
+    spy.className = mode === 'http' ? 'bad' : 'good';
+    info.textContent = mode === 'http' ? 'عبر HTTP تنتقل البيانات نصاً مكشوفاً، فيقرؤها من يراقب الشبكة.' : 'عبر HTTPS تنتقل البيانات مشفّرة، فلا يفهمها المتجسس.';
+    await sleep(1800);
+    packet.textContent = '🔓 طلب'; info.textContent = 'الخادم الخلفي يفك التشفير ويتحقق من الهوية والصلاحيات.'; await sleep(1500);
+    place(2); info.textContent = 'الخادم وحده يسأل قاعدة البيانات. لا يصل إليها الإنترنت مباشرة.'; await sleep(1500);
+    packet.textContent = '✅ نتيجة'; place(1); info.textContent = 'ترجع النتيجة إلى الخادم الخلفي.'; await sleep(1300);
+    place(0); info.textContent = 'تصل النتيجة إلى المتصفح. اضغط تبديل الوضع وجرّب مرة أخرى.'; await sleep(900);
+    setMode(mode); send.disabled = false;
+  });
+  setMode('https'); place(0);
+  addEventListener('resize', function () { place(0); });
+})();
+
+(function(){
+  var ids=['home','layers','getpost','https','limits'];
+  function show(){
+    var h=location.hash.slice(1); if(ids.indexOf(h)<0) h='home';
+    ids.forEach(function(i){document.getElementById('v-'+i).hidden=(i!==h);});
+    [].forEach.call(document.querySelectorAll('.site nav a'),function(a){ if(a.dataset.v===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+    scrollTo(0,0); dispatchEvent(new Event('resize'));
+  }
+  addEventListener('hashchange',show); show();
+})();
+</script>
+</body>
+  </html>
